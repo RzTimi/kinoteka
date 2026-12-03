@@ -22,7 +22,8 @@ enum class AppTheme(private val uk: String, private val en: String, private val 
     SYSTEM("Системна", "System", "Системная"),
     LIGHT("Світла", "Light", "Светлая"),
     DARK("Темна", "Dark", "Тёмная"),
-    JUNGLE("Джунглі", "Jungle", "Джунгли");
+    JUNGLE("Джунглі", "Jungle", "Джунгли"),
+    SERPENT("Змія", "Serpent", "Змея");
 
     val label: String get() = tr(uk, en, ru)
 }

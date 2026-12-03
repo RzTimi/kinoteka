@@ -19,6 +19,12 @@ import com.kinoteka.app.data.AppTheme
 import com.kinoteka.app.i18n.tr
 import com.kinoteka.app.ui.theme.JungleLeaves
 import com.kinoteka.app.ui.theme.LocalAppTheme
+import com.kinoteka.app.ui.theme.SerpentHeader
+import com.kinoteka.app.ui.theme.isSerpent
+import com.kinoteka.app.ui.theme.tabContainerColor
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.ui.Alignment
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -93,18 +99,22 @@ fun HomeScreen(
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        containerColor = tabContainerColor(),
         topBar = {
             Column {
                 val jungle = LocalAppTheme.current == AppTheme.JUNGLE
-                Box {
+                val actions: @Composable () -> Unit = {
+                    IconButton(onClick = onRoulette) { Icon(Icons.Outlined.Casino, tr("Що подивитись?", "What to watch?", "Что посмотреть?")) }
+                    IconButton(onClick = onSettings) { Icon(Icons.Outlined.Settings, tr("Налаштування", "Settings", "Настройки")) }
+                }
+                if (isSerpent()) SerpentHeader {
+                    Row(Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 8.dp, end = 8.dp)) { actions() }
+                } else Box {
                     // В джунглях за шапкой свисают листья и лиана.
                     if (jungle) JungleLeaves(Modifier.matchParentSize())
                     TopAppBar(
                         title = { Text(tr("Кінотека", "Kinoteka", "Кинотека") + if (jungle) " 🐍" else "", fontWeight = FontWeight.Bold) },
-                        actions = {
-                            IconButton(onClick = onRoulette) { Icon(Icons.Outlined.Casino, tr("Що подивитись?", "What to watch?", "Что посмотреть?")) }
-                            IconButton(onClick = onSettings) { Icon(Icons.Outlined.Settings, tr("Налаштування", "Settings", "Настройки")) }
-                        },
+                        actions = { actions() },
                         colors = if (jungle) TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
                         else TopAppBarDefaults.topAppBarColors(),
                     )

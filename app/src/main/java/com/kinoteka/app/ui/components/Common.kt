@@ -1,6 +1,7 @@
 package com.kinoteka.app.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -58,7 +59,10 @@ import com.kinoteka.app.data.library.LibraryEntry
 import com.kinoteka.app.data.library.PosterStorage
 import androidx.compose.ui.platform.LocalContext
 import com.kinoteka.app.i18n.tr
+import com.kinoteka.app.ui.theme.SerpentDivider
+import com.kinoteka.app.ui.theme.SerpentPosterBorder
 import com.kinoteka.app.ui.theme.StarColor
+import com.kinoteka.app.ui.theme.isSerpent
 import java.util.Locale
 
 /** Ваша библиотека оценок, доступна любому экрану (для значков «моя оценка»). */
@@ -102,11 +106,14 @@ fun PosterImage(
 ) {
     val filesDir = LocalContext.current.filesDir
     val model = remember(path, custom, size) { PosterStorage.model(filesDir, custom, path, size) }
+    val serpent = isSerpent()
+    val shape = RoundedCornerShape(if (serpent) 14.dp else 10.dp)
     Box(
         modifier
             .aspectRatio(2f / 3f)
-            .clip(RoundedCornerShape(10.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant),
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .then(if (serpent) Modifier.border(SerpentPosterBorder, shape) else Modifier),
         contentAlignment = Alignment.Center,
     ) {
         if (model == null) {
@@ -211,12 +218,14 @@ fun MediaRow(
     onMore: (() -> Unit)?,
     itemWidth: Dp = 128.dp,
 ) {
+    val serpent = isSerpent()
     Column(Modifier.fillMaxWidth()) {
+        if (serpent) SerpentDivider(Modifier.padding(horizontal = 16.dp))
         Row(
             Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = if (serpent) FontWeight.Normal else FontWeight.SemiBold, modifier = Modifier.weight(1f))
             if (onMore != null) {
                 TextButton(onClick = onMore) {
                     Text(tr("Усі", "All", "Все"))

@@ -63,7 +63,12 @@ fun SnakeSkin.palette(): SnakePalette = when (this) {
 }
 
 /** Как выглядит змейка: окрас и аксессуар. Задаётся в «Статистика і змійка» → «Гардероб». */
-data class SnakeLook(val skin: SnakeSkin = SnakeSkin.GREEN, val hat: SnakeHat = SnakeHat.NONE)
+data class SnakeLook(
+    val skin: SnakeSkin = SnakeSkin.GREEN,
+    val hat: SnakeHat = SnakeHat.NONE,
+    /** Стадия роста 1–5 (по уровню змейки): какие картинки рисовать. */
+    val stage: Int = 1,
+)
 
 val LocalSnakeLook = compositionLocalOf { SnakeLook() }
 
@@ -94,6 +99,11 @@ fun SnakeRating(
     val look = LocalSnakeLook.current
     val pal = look.skin.palette()
     val ghost = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.25f)
+    val resources = androidx.compose.ui.platform.LocalContext.current.resources
+    // Нарисованная змейка (картинки стадии); только для зелёного окраса, пока нет перекраски.
+    val sprite = androidx.compose.runtime.remember(look.stage, look.skin) {
+        if (look.skin == SnakeSkin.GREEN) SnakeSprite.forStage(resources, look.stage) else null
+    }
 
     val gestures = if (!interactive) Modifier else Modifier
         .pointerInput(Unit) {
@@ -138,6 +148,11 @@ fun SnakeRating(
         val last = floor(visible).toInt().coerceAtMost(all.size - 1)
         val frac = visible - last
         val head = if (last + 1 < all.size) lerp(all[last], all[last + 1], frac) else all[last]
+        if (sprite != null) {
+            val hatCenter = drawSpriteSnake(sprite, all.subList(0, last + 1) + head, thickness = minOf(slotW * 0.5f, size.height * 0.3f))
+            drawHat(hatCenter, slotW, look.hat)
+            return@Canvas
+        }
         if (n > 1.05f) {
             val body = all.subList(0, last + 1) + head
             val maxR = slotW * 0.28f

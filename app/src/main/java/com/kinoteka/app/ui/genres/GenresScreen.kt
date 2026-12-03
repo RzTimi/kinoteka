@@ -39,6 +39,8 @@ import com.kinoteka.app.data.GenreOption
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import com.kinoteka.app.i18n.tr
+import com.kinoteka.app.ui.theme.tabContainerColor
+import com.kinoteka.app.ui.theme.tabTopBarColors
 import com.kinoteka.app.ui.LocalContainer
 import com.kinoteka.app.ui.components.ChipRow
 import com.kinoteka.app.ui.components.ErrorBox
@@ -90,9 +92,10 @@ fun GenresScreen(
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        containerColor = tabContainerColor(),
         topBar = {
             Column {
-                TopAppBar(title = { Text(tr("Жанри", "Genres", "Жанры"), fontWeight = FontWeight.Bold) })
+                TopAppBar(title = { Text(tr("Жанри", "Genres", "Жанры"), fontWeight = FontWeight.Bold) }, colors = tabTopBarColors())
                 SectionChips(selected = section, onSelect = { it?.let(onSection) })
                 if (section.types.size > 1) {
                     Spacer(Modifier.height(4.dp))

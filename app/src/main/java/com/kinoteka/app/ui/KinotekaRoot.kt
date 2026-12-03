@@ -1,5 +1,10 @@
 package com.kinoteka.app.ui
 
+import com.kinoteka.app.ui.theme.SerpentArtScope
+import com.kinoteka.app.ui.theme.SerpentBackground
+import com.kinoteka.app.ui.theme.SerpentNavBar
+import com.kinoteka.app.ui.theme.SerpentTab
+import com.kinoteka.app.ui.theme.isSerpent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -116,8 +121,14 @@ fun KinotekaRoot(container: AppContainer) {
     // Вид змейки из «Гардероба» — для всех змеек-оценок в приложении.
     val skinName by container.ui.snakeSkin.collectAsStateWithLifecycle()
     val hatName by container.ui.snakeHat.collectAsStateWithLifecycle()
-    val snakeLook = remember(skinName, hatName) {
+    // Стадия роста змейки (5 стадий на 15 уровней) — по очкам из «Статистика і змійка».
+    val collections by container.library.collections.collectAsStateWithLifecycle()
+    val snakeStage = remember(library, collections) {
+        com.kinoteka.app.ui.stats.snakeLevelIndex(com.kinoteka.app.ui.stats.snakePoints(library.values, collections.size)) / 3 + 1
+    }
+    val snakeLook = remember(skinName, hatName, snakeStage) {
         com.kinoteka.app.ui.details.SnakeLook(
+            stage = snakeStage,
             skin = com.kinoteka.app.ui.stats.SnakeSkin.entries.firstOrNull { it.name == skinName } ?: com.kinoteka.app.ui.stats.SnakeSkin.GREEN,
             hat = com.kinoteka.app.ui.stats.SnakeHat.entries.firstOrNull { it.name == hatName } ?: com.kinoteka.app.ui.stats.SnakeHat.NONE,
         )
@@ -134,7 +145,7 @@ fun KinotekaRoot(container: AppContainer) {
         } else {
             // Смена языка пересоздаёт экраны, чтобы всё загрузилось и перевелось заново.
             val language by container.ui.appLanguage.collectAsStateWithLifecycle()
-            key(language) { AppScaffold() }
+            key(language) { SerpentArtScope { AppScaffold() } }
         }
     }
 }
@@ -207,28 +218,36 @@ private fun AppScaffold() {
         )
     }
 
+    val openTab: (TopTab) -> Unit = { tab ->
+        if (tab.routeClass.simpleName == currentTabName) {
+            // Уже в этой вкладке: закрываем всё, что открыто поверх, и показываем саму вкладку.
+            if (!nav.popBackStack(tab.route, inclusive = false)) {
+                nav.navigate(tab.route) { launchSingleTop = true }
+            }
+        } else {
+            currentTabName = tab.routeClass.simpleName.orEmpty()
+            nav.navigate(tab.route) {
+                popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+    }
+    val serpent = isSerpent()
+
     Scaffold(
         bottomBar = {
-            NavigationBar {
+            if (serpent) SerpentNavBar(
+                tabs.map { tab ->
+                    val selected = tab.routeClass.simpleName == currentTabName
+                    SerpentTab(tab.label, if (selected) tab.selectedIcon else tab.icon, selected) { openTab(tab) }
+                }
+            ) else NavigationBar {
                 tabs.forEach { tab ->
                     val selected = tab.routeClass.simpleName == currentTabName
                     NavigationBarItem(
                         selected = selected,
-                        onClick = {
-                            if (selected) {
-                                // Уже в этой вкладке: закрываем всё, что открыто поверх, и показываем саму вкладку.
-                                if (!nav.popBackStack(tab.route, inclusive = false)) {
-                                    nav.navigate(tab.route) { launchSingleTop = true }
-                                }
-                            } else {
-                                currentTabName = tab.routeClass.simpleName.orEmpty()
-                                nav.navigate(tab.route) {
-                                    popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            }
-                        },
+                        onClick = { openTab(tab) },
                         icon = { Icon(if (selected) tab.selectedIcon else tab.icon, null) },
                         label = { Text(tab.label) },
                     )
@@ -236,6 +255,7 @@ private fun AppScaffold() {
             }
         },
     ) { padding ->
+        if (serpent) SerpentBackground(barHeight = padding.calculateBottomPadding())
         NavHost(
             navController = nav,
             startDestination = HomeRoute,

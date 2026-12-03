@@ -66,6 +66,8 @@ import com.kinoteka.app.ui.components.LocalLibrary
 import com.kinoteka.app.ui.components.PosterCard
 import com.kinoteka.app.ui.components.SectionChips
 import com.kinoteka.app.i18n.tr
+import com.kinoteka.app.ui.theme.tabContainerColor
+import com.kinoteka.app.ui.theme.tabTopBarColors
 import com.kinoteka.app.ui.share.ListShareDialog
 import java.util.Locale
 
@@ -184,9 +186,11 @@ fun LibraryScreen(
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        containerColor = tabContainerColor(),
         topBar = {
             Column {
                 TopAppBar(
+                    colors = tabTopBarColors(),
                     title = {
                         if (searching) {
                             OutlinedTextField(

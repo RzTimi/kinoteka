@@ -86,6 +86,11 @@ import androidx.compose.runtime.setValue
 import com.kinoteka.app.ui.LocalContainer
 import com.kinoteka.app.i18n.AppLanguage
 import com.kinoteka.app.i18n.tr
+import com.kinoteka.app.R
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -181,12 +186,13 @@ private fun ThemeCard() {
                 Spacer(Modifier.width(12.dp))
                 Text(tr("Тема", "Theme", "Тема"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            // Тем уже пять — на узком экране ряд прокручивается.
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 AppTheme.entries.forEach { theme ->
                     val (bg, card, accent) = themeSwatch(theme, systemDark)
                     val selected = theme == current
                     Column(
-                        Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable { ui.setTheme(theme) },
+                        Modifier.width(84.dp).clip(RoundedCornerShape(12.dp)).clickable { ui.setTheme(theme) },
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Box(
@@ -201,6 +207,12 @@ private fun ThemeCard() {
                                     RoundedCornerShape(12.dp),
                                 ),
                         ) {
+                            if (theme == AppTheme.SERPENT) Image(
+                                painterResource(R.drawable.serpent_top), null,
+                                Modifier.fillMaxWidth().height(64.dp),
+                                contentScale = ContentScale.Crop,
+                                alignment = Alignment.CenterStart,
+                            )
                             if (theme == AppTheme.JUNGLE) JungleLeaves(Modifier.fillMaxWidth().height(28.dp))
                             if (theme == AppTheme.SYSTEM) {
                                 // Половина светлая, половина тёмная.

@@ -270,6 +270,7 @@ fun SearchScreen(onItem: (MediaCard) -> Unit) {
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        containerColor = com.kinoteka.app.ui.theme.tabContainerColor(),
         topBar = {
             Column(Modifier.statusBarsPadding().padding(top = 8.dp)) {
                 OutlinedTextField(

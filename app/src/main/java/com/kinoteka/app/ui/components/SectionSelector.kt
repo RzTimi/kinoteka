@@ -48,6 +48,8 @@ import androidx.compose.ui.unit.dp
 import com.kinoteka.app.data.Section
 import com.kinoteka.app.data.SectionStyle
 import com.kinoteka.app.i18n.tr
+import com.kinoteka.app.ui.theme.SerpentChip
+import com.kinoteka.app.ui.theme.isSerpent
 
 /** Какие разделы показывать (в нужном порядке) и как выглядят их кнопки. */
 data class SectionPrefs(
@@ -98,7 +100,12 @@ fun SectionChips(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             items(options, key = { it?.name ?: "all" }) { s ->
-                FilterChip(
+                if (isSerpent()) SerpentChip(
+                    label = s?.title ?: tr("Усі", "All", "Все"),
+                    icon = s?.icon ?: Icons.Default.GridView,
+                    selected = selected == s,
+                    onClick = { onSelect(s) },
+                ) else FilterChip(
                     selected = selected == s,
                     onClick = { onSelect(s) },
                     label = { Text(s?.title ?: tr("Усі", "All", "Все")) },
